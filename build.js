@@ -7,7 +7,17 @@ fs.rmSync('.dist',{recursive:true,force:true})
 fs.mkdirSync(out,{recursive:true})
 const files=fs.readdirSync('public').filter(f=>/^[\w-]+\.(js|html|css|svg)$/.test(f))
 for (const name of files) fs.copyFileSync('public/'+name,out+'/'+name)
-const {AIR_FRAMES:frames,AIR_CODE_FILE:secret}=process.env
+// Only these original, rendered samples may be served without review access.
+const demos=['sample.json','walkthrough.mp4','poster.jpg','blue.mp4']
+for(const rider of ['T','M'])for(let i=0;i<5;i++)demos.push(rider+'-'+i+'.frames')
+fs.mkdirSync(out+'/demo')
+for(const name of demos){
+  const key='demo/'+name
+  fs.copyFileSync('public/'+key,out+'/'+key)
+  files.push(key)
+}
+const {AIR_FRAMES:frames,AIR_CODE_FILE:secret,AIR_REVIEW_DEMO:movie}=process.env
+if(movie&&(!frames||!secret))throw Error('Private preview requires a reviewer pack.')
 const vars={PUBLIC:files.map(f=>'/'+f)}
 if(!frames && !secret)fs.writeFileSync(out+'/catalog.json','{}')
 if(frames || secret) {
@@ -32,7 +42,11 @@ if(frames || secret) {
       fs.writeFileSync(out+'/clips/'+key+'-'+i/batch+'.bin',Buffer.concat(parts))
     }
   }
-  fs.writeFileSync(out+'/catalog.json',JSON.stringify({...catalog,batch}))
+  if(movie){
+    fs.copyFileSync(path.join(movie,'review-demo.mp4'),out+'/review-demo.mp4')
+    fs.copyFileSync(path.join(movie,'review-poster.jpg'),out+'/review-poster.jpg')
+  }
+  fs.writeFileSync(out+'/catalog.json',JSON.stringify({...catalog,batch,reviewDemo:!!movie}))
 }
 fs.copyFileSync('src/worker.js','.dist/worker.js')
 const config={

@@ -4,13 +4,14 @@ Use a fresh browser profile for each side of the access check.
 
 | Action | Expected result |
 | --- | --- |
-| Open the base URL | Two labeled synthetic traces. The public catalog is empty and private clip requests are denied. |
-| Open the complete reviewer link | The access fragment disappears. The first screen offers a jump, a landing, a halfpipe hit and a local import. |
-| Start at takeoff and press Play | The time ruler, board endpoints and angular rate advance together. |
-| Choose Replay lab → Compare the last 0.20 s | Frames shows thumbnails and the jump gap reads −28.1° with Coady first. |
+| Open the base URL | The public walkthrough plays for 17 seconds. Blue and Coral appear in the replay. The reviewer catalog returns an empty object. Private clips, film and poster return HTTP 403. |
+| Open the complete reviewer link | The access fragment disappears. The 14-second Aspen walkthrough plays and seeks. The first screen offers a jump, a landing, a halfpipe hit and a local import. |
+| Select Play from takeoff | The time ruler, board endpoints and angular rate advance at half speed. The walkthrough pauses. |
+| Choose Replay lab → Compare the last 0.20 s | Frames shows thumbnails. The public sample reads +29.6° with Blue first. The Aspen review reads −28.1° with Coady first. |
 | Check landing | The refit shows a 28.1° absolute gap and 21.1° with earlier contact. Missing trace segments yield a dash. |
 | Pin frame and reload | The same session can reopen the source frame. A fresh browser cannot see the pin. Clear pins removes the entry. |
 | Open the halfpipe example | The Rotation tab becomes Tilt. Inspect the two wall contacts. Ask for a review question and compare it with the evidence. |
+| Download and import Blue | The practice MP4 has 85 samples at 30 fps. Set takeoff at sample 21 and contact at sample 63. |
 | Import a clip | Confirm normal speed only when known. Mark both ends, correct tracked points and add short-spaced anchors. Inspect the network panel to verify there is no video upload. |
 | Download from the menu | Both the coach report and timeline CSV include the active selection. |
 

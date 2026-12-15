@@ -10,3 +10,5 @@ node_modules/
 *.webp
 *.bin
 **/frames/
+!public/demo/walkthrough.mp4
+!public/demo/blue.mp4

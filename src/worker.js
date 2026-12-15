@@ -61,6 +61,26 @@ async function session(req, key) {
   const [,id,until,sig]=token
   return (await sign(key,id+'.'+until))===sig?id:null
 }
+// Some static asset backends ignore Range. Keep seeking available in Safari
+// and Chrome even when the origin returns a whole MP4.
+async function video(req,env){
+  const res=await env.ASSETS.fetch(req)
+  if(res.status!==200)return res
+  const headers=new Headers(res.headers)
+  headers.set('Accept-Ranges','bytes')
+  headers.set('Content-Type','video/mp4')
+  const range=req.headers.get('Range')?.match(/^bytes=(\d*)-(\d*)$/)
+  const match=req.headers.get('If-Range')
+  if(req.method==='HEAD'||!range||!(range[1]||range[2])||match&&match!==headers.get('ETag'))
+    return new Response(res.body,{headers})
+  const data=await res.arrayBuffer(),n=data.byteLength
+  const start=range[1]?Number(range[1]):Math.max(0,n-Number(range[2]))
+  const end=range[1]&&range[2]?Math.min(n-1,Number(range[2])):n-1
+  if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+n}})
+  headers.set('Content-Range','bytes '+start+'-'+end+'/'+n)
+  headers.set('Content-Length',String(end-start+1))
+  return new Response(new Uint8Array(data,start,end-start+1),{status:206,headers})
+}
 async function route(req,env) {
   const url=new URL(req.url), p=url.pathname
   const read=['GET','HEAD'].includes(req.method)
@@ -74,10 +94,12 @@ async function route(req,env) {
     return json({ok:true},{headers:{'Set-Cookie':'__Host-air='+data+'.'+await sign(env.REVIEW_HASH,data)+'; Secure; HttpOnly; Path=/; Max-Age=86400; SameSite=Lax'}})
   }
   // Public files are an exact list generated at build time. No filesystem fallback.
-  if(read && (p==='/' || env.PUBLIC.includes(p))) return env.ASSETS.fetch(req)
+  if(read && (p==='/' || env.PUBLIC.includes(p))) return p.endsWith('.mp4')?video(req,env):env.ASSETS.fetch(req)
   const id=await session(req,env.REVIEW_HASH)
   if(p==='/catalog.json' && read && !id)return json({})
   if(!id)return deny()
+  if(read&&p==='/review-demo.mp4')return video(req,env)
+  if(read&&p==='/review-poster.jpg')return env.ASSETS.fetch(req)
   if(read && (p==='/catalog.json'||/^\/clips\/(?:T|M|liu|ai)-\d+[.]bin$/.test(p)))return env.ASSETS.fetch(req)
   if(p==='/api/check' && req.method==='POST')return env.METRICS.fetch(req)
   if(['/api/cue','/api/pins'].includes(p)){

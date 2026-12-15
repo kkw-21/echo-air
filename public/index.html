@@ -90,19 +90,40 @@
 </section>
 <dialog id="air" aria-labelledby="heading">
  <div class="top"><img src="mark.svg" width="35" height="35" alt=""> ECHO AIR &nbsp;/&nbsp; REPLAY LAB <button id="closeLab" aria-label="Close lab">✕</button></div>
- <h2 id="heading">What changes before landing?</h2>
- <p id="intro">Compare two Aspen jumps from takeoff to contact. Follow the board in the image plane. The 720 label comes from the trick record.</p>
- <button class="route" id="jumpRoute"><b>01</b><span>Start at takeoff<small>Press Play at 0.5×. Switch between Rate and Rotation.</small></span></button>
- <button class="route" id="landRoute"><b>02</b><span>Compare the last 0.20 s<small>Align both landings. Step through contact in Frames.</small></span></button>
- <button class="route" id="pipeRoute"><b>03</b><span>Inspect a halfpipe hit<small>Compare tilt at re-entry. The tips are hard to distinguish.</small></span></button>
- <button class="route" id="clipRoute"><b>04</b><span>Review your own video<small>Mark takeoff, landing and both board ends in Edit.</small></span></button>
+ <div class="welcomeGrid">
+  <div class="showcase">
+   <div class="film">
+    <video id="preview" playsinline preload="metadata" aria-label="Snowboard replay walkthrough" aria-describedby="demoCaption demoText"></video>
+    <button id="watch" type="button"><span class="playIcon" aria-hidden="true">▶</span><span id="watchLabel">Watch demo</span><span id="runtime">0:17</span></button>
+   </div>
+   <div class="filmInfo"><span id="demoCaption">3D sample · Blue vs Coral</span><a href="./demo/blue.mp4" id="getSample" download="Echo-Air-Blue.mp4">Download sample MP4 ↓</a></div>
+   <span class="sr" id="demoText">The blue rider jumps, spins and lands. Side by side, the blue board turns 37.8 degrees in the final 0.20 seconds and the coral board turns 8.1 degrees. Open Frames to inspect contact.</span>
+   <p id="videoIssue" role="status" hidden></p>
+  </div>
+  <div class="guide">
+   <h2 id="heading">See the spin before landing</h2>
+   <p id="intro">Watch the demo, then try the same moves in the lab.</p>
+   <button class="route" id="jumpRoute"><b>01</b><span>Play from takeoff<small>Watch at 0.5×. Rate shows how fast the board turns. Rotation shows how far.</small></span></button>
+   <button class="route" id="landRoute"><b>02</b><span>Compare the last 0.20 s<small>Line up both landings. In Frames, step with ← and → to check first contact.</small></span></button>
+   <button class="route" id="pipeRoute"><b>03</b><span>Inspect a halfpipe hit<small>Compare the board tilt as each rider returns to the wall.</small></span></button>
+   <button class="route" id="clipRoute"><b>04</b><span>Review your own video<small>Import a clip, set takeoff and landing, then mark both ends of the board.</small></span></button>
+  </div>
+ </div>
+ <details id="howTo"><summary>How to mark a jump and export results</summary>
+  <ol>
+   <li>Try the downloadable Blue sample or use your own continuous H.264 MP4 or MOV. Check normal speed only for footage recorded in real time.</li>
+   <li>In <strong>Edit</strong>, scrub to the last frame on the lip and set takeoff. Move to the first frame back on snow and set landing. For Blue, use frames 21 and 63, counting from zero.</li>
+   <li>Mark both tips in the same order every time. On Blue, mark the turquoise tip first and the orange tip second. Check each tracking suggestion and correct the points if they drift. Break the trace at a cut.</li>
+   <li>Read <strong>Coach</strong> for findings. Use the ••• menu to download the report or timeline CSV before leaving. Angles describe the board on screen, not a competition score.</li>
+  </ol>
+ </details>
  <div id="cloud">
    <div class="actions"><button id="check">Check landing</button><button id="pin">Pin frame</button><button id="cue">AI question</button></div>
    <div id="results" role="status"></div><div id="cueText" role="status"></div>
    <div id="saved"></div>
    <p class="fine" id="privacy">Check sends board coordinates and timing only. Pins expire after 24 hours. AI uses a preset question topic, never video.</p>
  </div>
- <p class="fine" id="returnHint">Open Replay lab on the video to return here.</p>
+ <p class="fine" id="returnHint">Space plays or pauses. Use ← and → to step. Select Replay lab to return here.</p>
 </dialog>
 <dialog id="importer">
  <form id="choose"><div class="top"><h2>Import video</h2><button type="button" id="cancel" aria-label="Close">✕</button></div>
@@ -110,6 +131,7 @@
  <label class="file">● &nbsp;You<input type="file" required id="fileA" accept=".mp4,.mov,video/mp4,video/quicktime"></label>
  <label class="file">▲ &nbsp;Opponent · optional<input type="file" id="fileB" accept=".mp4,.mov,video/mp4,video/quicktime"></label>
  <label><input type="checkbox" id="real"> I confirm normal-speed footage</label>
+ <p>Need a practice clip? <a href="./demo/blue.mp4" download="Echo-Air-Blue.mp4">Download Blue’s sample MP4</a> and select it above. Use takeoff at 0.70 s and landing at 2.10 s.</p>
  <p id="problem" role="alert"></p><button id="load" type="submit">Open in replay</button>
  </form>
 </dialog>

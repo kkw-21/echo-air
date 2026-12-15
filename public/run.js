@@ -126,7 +126,7 @@ function select(riders,position,panel){
   draw(idx)
 }
 function contextTitle(){
-  return lead.synthetic?'Calibration · synthetic board':lead.local?'Local video review':lead.pipe?'Aspen · Halfpipe hits':'Aspen S4 · Backside 720 · Run 1'
+  return lead.synthetic?'Snowboard jump · 3D sample':lead.local?'Local video review':lead.pipe?'Aspen · Halfpipe hits':'Aspen S4 · Backside 720 · Run 1'
 }
 // Bound concurrent image reads on loopback as well as the hosted build.
 // A seek takes priority over lookahead. The decoded frame cache is bounded too.
@@ -521,7 +521,7 @@ function dataPanel(){
   ])+'<p>'+method()+'</p></div>'
 }
 function method(){
-  if(lead.synthetic)return 'Synthetic reference. Each line rotates 360° in two seconds with a different rate profile. No athlete data.'
+  if(lead.synthetic)return '3D sample. Each rider spins once in 1.40 s. The angle on screen also depends on the ramp, landing slope and camera angle.'
   return (lead.pipe?'Pipe tips are unordered. Read local tilt changes modulo 180°, never a spin count. The two hits differ in trick and view.':
     'Angles are 2D projections, counterclockwise positive. Board turn starts at lift. A projected angle cannot identify three-dimensional under-rotation.')+
     ' Rates use a local linear fit over ±0.10 s. Dashed axes mark limited visibility or interpolation. Body markers show only available observations.'+
@@ -842,7 +842,7 @@ function launch(){
   const k=db[params.get('rider')]&&Object.hasOwn(opts,params.get('rider'))?params.get('rider'):params.get('you')==='momo'?'M':'T'
   const r=db[k],phase=params.get('phase')
   sync=params.get('sync')==='touch'||(!params.has('sync')&&phase==='land')?'touch':'lift'
-  camera=clamp(parseInt(params.get('camera'))||0,0,2)
+  camera=clamp(parseInt(params.get('camera')??(r.synthetic?'1':'0'))||0,0,2)
   overlaid=params.get('view')!=='split'&&!r.pipe&&!r.synthetic
   $('speed').value='0.5'
   let pos=r.lift
@@ -861,6 +861,43 @@ launch()
 // Replay lab: transport shortcuts stay local. Network actions are explicit.
 const lab=$('air')
 const reviewed=!!available.batch
+const preview=$('preview'),watch=$('watch'),privateFilm=reviewed&&available.reviewDemo
+preview.poster=privateFilm?'/review-poster.jpg':'./demo/poster.jpg'
+preview.src=privateFilm?'/review-demo.mp4':'./demo/walkthrough.mp4'
+if(privateFilm){
+  put('demoCaption','Aspen · S4 replay')
+  put('demoText','The Aspen replay follows Coady and Suzuki from approach through landing. The overlaid board traces show their different rotation rates. Open Frames to check the contact gap.')
+  put('runtime','0:14')
+  $('getSample').textContent='Download 3D sample MP4 ↓'
+}
+function showCover(){
+  preview.controls=false
+  watch.hidden=false
+  put('watchLabel',preview.ended?'Replay demo':'Watch demo')
+}
+function videoFailure(){
+  showCover()
+  $('videoIssue').hidden=false
+  put('videoIssue','Video unavailable. Choose Play from takeoff to open the interactive replay.')
+}
+preview.onerror=videoFailure
+watch.onclick=async()=>{
+  $('videoIssue').hidden=true
+  try{
+    if(preview.error)preview.load()
+    if(preview.ended)preview.currentTime=0
+    preview.controls=true
+    watch.hidden=true
+    await preview.play()
+    preview.focus()
+  }catch{videoFailure()}
+}
+preview.onended=showCover
+lab.addEventListener('close',()=>{
+  preview.pause()
+  if(preview.readyState)preview.currentTime=0
+  showCover()
+})
 async function api(path,payload,method=payload?'POST':'GET'){
   const res=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
   if(!res.ok)throw Error(res.status===403?'Reopen your full review link.':'Service unavailable. Continue in Coach or try again.')
@@ -893,29 +930,35 @@ function openLab(){
   put('results','');put('cueText','')
   $('cloud').hidden=!reviewed
   $('pipeRoute').hidden=!reviewed
+  $('howTo').open=false
   $('cue').hidden=$('pin').hidden=!!lead.local
   if(!reviewed){
-    put('heading',lead.local?'Review your own clip':'One turn, two different rhythms')
-    put('intro',lead.local?'Set takeoff and landing in Edit. Mark the same end of the board first on every frame.':'Try two synthetic traces or import your own jump. Both lines rotate 360° in two seconds. Watch how their rates diverge.')
+    put('heading',lead.local?'Review your own clip':'See the spin before landing')
+    put('intro',lead.local?'Set takeoff and landing in Edit. Mark the same end of the board first on every frame.':'Both riders spin once in 1.40 seconds. Which board turns more in the final 0.20 seconds?')
     $('clipRoute').querySelector('b').textContent='03'
   } else {
     put('heading',lead.local?'Check your own clip':lead.pipe?'How does the board meet the wall?':'What changes before landing?')
     put('intro',lead.local?'Set takeoff and landing, then mark both board ends. Check landing compares two possible contact times.':
       lead.pipe?'These are different tricks. Follow the board line at re-entry and compare the frames on either side of contact.':
-      'Compare two Aspen slopestyle jumps from takeoff to contact. Follow the board in the image plane. The 720 label comes from the trick record.')
+      'Watch Coady and Suzuki side by side, then check how the choice of landing frame changes the gap.')
     api('pins').then(showPins).catch(e=>put('results',e.message))
   }
   lab.showModal()
+  watch.focus({preventScroll:true})
   lab.scrollTop=0
 }
 function route(key,anchor,sample,panel='frames'){
   lab.close()
   sync=anchor
   overlaid=!db[key].pipe&&!db[key].synthetic
-  camera=0
+  camera=db[key].synthetic?1:0
   select(opts[key].map(c=>db[c]),sample,panel)
 }
-$('jumpRoute').onclick=()=>route('T','lift',db.T.lift,'rate')
+$('jumpRoute').onclick=()=>{
+  $('speed').value='0.5'
+  route('T','lift',db.T.lift,'rate')
+  play()
+}
 $('landRoute').onclick=()=>route('T','touch',db.T.last?.at??db.T.touch,'frames')
 $('pipeRoute').onclick=()=>route('liu','touch',db.liu.last?.at??db.liu.touch,'turn')
 $('clipRoute').onclick=()=>{lab.close();openDialog()}

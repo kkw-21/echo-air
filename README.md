@@ -1,10 +1,17 @@
 # Echo Air
 
-[Open the public replay lab](https://echo-air.echo-kkw21.workers.dev/) · Snowboard Rotation Analysis · Team Echo
+**Which board turns more in the last 0.20 seconds?** Watch two snowboarders spin once in 1.40 seconds, then replay their landings frame by frame.
 
-Two riders can have the same trick label and arrive at contact with very different board motion. Echo Air lets a coach compare the last 200 milliseconds and check how much the answer depends on a single frame.
+[**Watch the 17-second demo**](https://echo-air.echo-kkw21.workers.dev/demo/walkthrough.mp4) · [Open the interactive replay](https://echo-air.echo-kkw21.workers.dev/) · [Download the practice MP4](https://echo-air.echo-kkw21.workers.dev/demo/blue.mp4)
 
-**Public demo** — Two synthetic lines rotate 360° in two seconds. Their speed profiles differ. Play at half speed, switch between Rate and Rotation, then try Landing in Frames. Or open Replay lab → Review your own video.
+[![Blue and Coral side by side with board tips and the last 0.20 seconds selected. Watch the demo.](docs/compare-jumps.jpg)](https://echo-air.echo-kkw21.workers.dev/demo/walkthrough.mp4)
+
+## Try the sample
+
+1. Select **Watch demo** for a quick walkthrough. The two original 3D animations are public and require no sign-in.
+2. Choose **Play from takeoff** to start at half speed. **Rate** shows angular speed in degrees per second. **Rotation** shows the angle accumulated since takeoff.
+3. Open **Replay lab → Compare the last 0.20 s**. Step with the arrow keys. Blue turns 37.8° on screen and Coral turns 8.1°. The gap is 29.6° before rounding the individual readings.
+4. To practice on an unmarked video, download the Blue MP4 and choose **Review your own video**. Import it at normal speed. In **Edit**, set takeoff at 0.70 s and landing at 2.10 s. Mark the turquoise board tip first and the orange tip second. Check each tracking suggestion. Export the timeline CSV or coach report from the ••• menu.
 
 **Challenge reviewers** — Open your complete private link to see the Aspen examples. Keep that link private. The public repository contains the application, its algorithms, cloud services and tests. Broadcast media, reviewed annotations, historical research files and access credentials are excluded.
 
@@ -43,7 +50,7 @@ npm test
 python3 -m http.server 8080 --bind 127.0.0.1 --directory public
 ```
 
-Open [localhost](http://127.0.0.1:8080). No account or private dataset is needed for calibration, imports, editing or exports.
+Open [localhost](http://127.0.0.1:8080). No account or private dataset is needed for the 3D replay, imports, editing or exports.
 
 ## Deploy a separate instance
 
@@ -53,7 +60,7 @@ Install dependencies with `npm install`, authenticate with `npx wrangler login`,
 npm run deploy
 ```
 
-By default the deployed app has the same public experience as localhost. The optional reviewer features require a separately authorized pack. Set both `AIR_FRAMES` and `AIR_CODE_FILE` before building. The first is a private directory containing a reviewed manifest and WebP samples. The second points to a file outside the repository with 32 random bytes encoded as unpadded base64url. The pack format is specific to this review. The manifest assigns JSON to `window.ASPEN` and contains the four rider keys T, M, liu and ai. Images are named by key and zero-based sample index. See `build.js` for packaging. Never serve the build directory directly. Use the Worker to enforce access.
+By default the deployed app has the same public experience as localhost. The optional reviewer features require a separately authorized pack. Set both `AIR_FRAMES` and `AIR_CODE_FILE` before building. The first is a private directory containing a reviewed manifest and WebP samples. The second points to a file outside the repository with 32 random bytes encoded as unpadded base64url. The pack format is specific to this review. The manifest assigns JSON to `window.ASPEN` and contains the four rider keys T, M, liu and ai. Images are named by key and zero-based sample index. See `build.js` for packaging. To include the optional private film, point `AIR_REVIEW_DEMO` to a directory outside the repository containing `review-demo.mp4` and `review-poster.jpg`. Both files require the signed reviewer session. Never serve the build directory directly. Use the Worker to enforce access.
 
 ## Tests and license
 
