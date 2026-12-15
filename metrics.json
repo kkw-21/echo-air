@@ -1,0 +1,7 @@
+{
+  "name":"echo-air-metrics",
+  "main":"src/metrics.js",
+  "compatibility_date":"2026-07-01",
+  "workers_dev":false,
+  "preview_urls":false
+}

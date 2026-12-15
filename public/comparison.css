@@ -1,0 +1,25 @@
+/* Alpine Splits team and rival colors. Lighter text keeps small numbers legible. */
+:root {
+  color-scheme: dark;
+  --night:#080b10; --midnight:#101b2c; --navy:#182841; --snow:#e4e3e0;
+  --bar:linear-gradient(180deg,#06080b,#0b111c); --bg:var(--night);
+  --panel:#101722; --panel2:#121a25; --rule:#839cb52e; --line:var(--rule);
+  --line2:#39475a; --muted:#a9b5c5; --dim:var(--muted); --text:var(--snow);
+  --good:#77aafa; --bad:#fc797b;
+  --soft:var(--muted); --ink:var(--snow);
+  --team:#508fe3; --rival:#ec5559;
+  --team-text:#73adff; --rival-text:#ff787d;
+}
+[data-role="you"] {--rider:var(--team); --number:var(--team-text)}
+[data-role="opponent"] {--rider:var(--rival); --number:var(--rival-text)}
+.role {
+  display:inline-flex; align-items:center; gap:7px; font:700 10px/1.6 system-ui,sans-serif;
+  letter-spacing:1px; text-transform:uppercase; color:var(--number);
+}
+.role::before {content:""; width:9px; height:9px; border-radius:50%; background:var(--rider)}
+[data-role="opponent"] .role::before {border-radius:0; clip-path:polygon(50% 0,100% 100%,0 100%)}
+#swap {display:inline-flex; align-items:center; justify-content:center; gap:7px}
+#swap[hidden],.movie #swap {display:none}
+a[data-review] {color:#c8d3e4; text-decoration:none}
+a[data-review]:hover {color:white; text-decoration:underline}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible {outline:2px solid white;outline-offset:2px}

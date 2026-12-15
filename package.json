@@ -1,0 +1,12 @@
+{
+  "name":"echo-air",
+  "type":"module",
+  "private":true,
+  "license":"MIT",
+  "scripts":{
+    "test":"node --test tests/*.test.js",
+    "build":"node build.js",
+    "deploy":"npm run build && wrangler deploy -c metrics.json && wrangler deploy -c .dist/wrangler.json"
+  },
+  "devDependencies":{"wrangler":"4.173.1"}
+}

@@ -1,0 +1,30 @@
+#studio .brand{clip-path:none;width:auto;gap:7px;font-weight:740;letter-spacing:-.6px;font-size:17px;white-space:nowrap}
+#studio .brand img{width:34px;height:34px}
+#studio .brand em{color:#82ddff;font-style:normal}
+#screen #lab{position:absolute;left:50%;transform:translateX(-50%);top:13px;z-index:4;border:1px solid #b9efff70;background:#081b2ce6;color:#b7eaff;font-weight:650;font-size:12px;height:33px;white-space:nowrap;padding:0 14px;border-radius:32px}
+#screen #lab:hover{background:#164164}
+#air{width:min(500px,94vw);max-height:92dvh;padding:clamp(18px,3vw,30px);border-color:#41536a;box-shadow:0 24px 90px #0009;background:radial-gradient(ellipse at top right,#19354e,transparent 65%),#0c1420;color:#f5f8ff}
+#air .top{color:#97ddfa;font:700 11px/1.4 var(--mono);letter-spacing:1.7px;justify-content:start;gap:10px}
+#air #closeLab{margin-left:auto;padding:5px 10px}
+#air h2{font-size:clamp(23px,5vw,30px);letter-spacing:-1px;line-height:1.15;margin:20px 0 8px}
+#air p{margin:8px 0 15px;color:#b4c4d9;line-height:1.5}
+#air button{font-size:13px;font-weight:580;cursor:pointer;background:#1a2a40;color:white}
+#air button:hover{background:#234360;border-color:#76d9fd}
+#air button:disabled{opacity:.55;cursor:progress}
+#air .route{background:transparent;border:none;border-top:1px solid #ffffff22;padding:11px 0;border-radius:0;display:flex;align-items:center;text-align:left;gap:14px;width:100%;line-height:1.35;font-size:15px}
+#air .route:hover{color:#95e4ff;background:#153148}
+#air .route b{font:600 13px var(--mono);color:#83d9ff}
+#air .route small{display:block;color:#afbed1;font-size:12px;font-weight:400;margin-top:3px}
+#air .route:after{content:'↗';margin-left:auto;color:#9ed9fa}
+#air .actions{display:flex;gap:7px;flex-wrap:wrap}
+#air .actions button{flex:auto;padding:9px}
+#air #check{background:#ace6ff;color:#091b2e}
+#air #results:not(:empty){padding:12px;border-radius:10px;background:#ffffff0b;color:#dceeff;font-size:13px;white-space:pre-line;line-height:1.65;margin:11px 0}
+#air #saved{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+#air #saved button{padding:5px 9px;font-size:12px}
+#air .fine{font-size:11px;margin:8px 0 0}
+#air #cueText{color:#a9f2dd;margin:9px 0 0;font-size:13px}
+#air #cueText:empty{display:none}
+#air #intro{margin-bottom:12px}
+@media(max-width:1050px){#studio .brand span{display:none}}
+@media(max-width:490px){#screen #lab{top:51px;font-size:11px;height:27px}}

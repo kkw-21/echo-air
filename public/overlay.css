@@ -1,0 +1,54 @@
+#sides,#overlayStage,#stack,#sides canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sides{display:grid;grid-template-columns:1fr 1fr}
+.side{position:relative;min-width:0;overflow:hidden}
+#sides .label,#sides .below{display:none}
+#sides .below span{display:block}
+#sides .below strong{margin-left:8px}
+#screen #edgeNote{max-width:52vw;white-space:normal;pointer-events:none;text-align:center;line-height:1.2}
+#strip{display:flex;gap:9px;padding-bottom:5px;overflow:auto;scrollbar-width:thin}
+#strip button{flex:1 0 142px;padding:3px!important;overflow:hidden}
+#strip canvas{display:block;width:100%;max-height:min(15vh,calc(24dvh - 93px));object-fit:contain;background:#06080c;border-radius:4px}
+#strip span{display:block;margin-top:4px;font-size:12px}
+#strip small{display:block;font:11px var(--mono);color:var(--muted)}
+.analysisFocus #strip{flex-wrap:wrap}
+.analysisFocus #strip button{flex-basis:25%}
+.analysisFocus #strip canvas{max-height:24vh}
+#splitsTable th,#splitsTable td{padding-block:4px}
+#splitsTable tr.current{background:#a0bded0e}
+#splitsTable button{background:none!important;border:0!important;text-decoration:underline dotted var(--muted);text-underline-offset:3px;padding:1px 4px!important}
+#metrics td[data-role],#splitsTable [data-role]{color:var(--number)}
+#metrics table{width:100%}
+.metricTitle,.focus{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0}
+.metricTitle span,.focus span{font:12px var(--mono);color:var(--muted)}
+#visibility.warn{color:#f5c990}
+#metrics .focus p{margin:0}
+#gateData{display:flex;gap:24px;justify-content:space-between;font:13px var(--mono);margin:6px 0}
+#gateData strong{color:var(--number);display:block}
+#metrics .role{margin-right:6px;font-size:10px}
+#metrics small{color:var(--muted)}
+#trial input{vertical-align:middle}
+#bodyData{margin-block:12px}
+#bodyData select{background:var(--navy);border:1px solid #465774;border-radius:5px;padding:4px}
+@media(max-width:670px){
+  #metrics .role{display:none}
+  #metrics table :is(th,td){padding:4px 2px;font-size:11px}
+  #metrics table th small{font-size:9px}
+  #gateData{font-size:11px;gap:8px}
+  #strip button{flex-basis:114px}
+  #splitsTable :is(th,td,button){font-size:11px!important;padding:3px 2px}
+  #readings .speed{font-size:11px}
+}
+@media(max-width:400px){
+  #readings .speed{font-size:9px}
+  #screen #readings .speed b{font-size:19px}
+  #readings #gapValue{font-size:13px}
+  #readings .idtag{font-size:10px}
+}
+.movie :is(header .viewSettings,.transport,.videoTools,.dockbar,#resizer,.camPick,#more,#pairSel){display:none}
+.movie #movieTime,.movie #subline{display:block}
+.movie #movieTime{position:absolute;right:20px;font:600 15px var(--mono)}
+.movie header:after{content:'Aspen S4   /   Coady vs Suzuki   /   Backside 720';font-weight:600}
+.movie #subline{padding:10px 30px;text-align:center;font-size:16px;min-height:66px}
+.movie #readings{bottom:17px}
+.movie #dock{height:140px!important}
+.movie #screen:after{background:linear-gradient(var(--midnight),transparent 12%,transparent 55%,#081323de 84%,var(--night))}

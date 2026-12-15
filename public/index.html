@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo Air · Snowboard Rotation Lab</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="comparison.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="overlay.css">
+<link rel="stylesheet" href="run.css">
+<link rel="stylesheet" href="air.css">
+</head><body>
+<main id="studio" aria-label="Snowboard rotation review">
+<header>
+  <a class="brand" id="brand" href="/" aria-label="Echo Air home"></a>
+  <select id="pairSel" aria-label="Choose a trick or import a run">
+    <optgroup label="Slopestyle · Women · Run 1 · S4">
+      <option value="T">Coady vs Suzuki</option><option value="M">Suzuki vs Coady</option>
+    </optgroup>
+    <optgroup label="Halfpipe · Single hits">
+      <option value="liu">Liu vs Ai</option><option value="ai">Ai vs Liu</option>
+    </optgroup>
+    <optgroup id="localGroup" label="Local review"><option value="import">Import video…</option></optgroup>
+  </select>
+  <button id="add" title="Import a local video" aria-label="Import video">＋ Import</button>
+  <div class="transport" id="transport"></div>
+  <div class="viewSettings">
+    <div class="grp" id="syncsel" aria-label="Sync anchor">
+      <button id="startSync" title="Align at takeoff and seek to lift">Takeoff</button>
+      <button id="endSync" title="Align at landing and review the final 0.20 s">Landing</button>
+    </div>
+    <nav id="viewMode" aria-label="Replay layout">
+      <button id="splitView" data-icon="split">Side by side</button>
+      <button id="overlayView" data-icon="overlay" title="Overlay during flight">Overlay</button>
+    </nav>
+    <button id="more" data-icon="more" aria-label="Report and replay options" title="Report and replay options"></button>
+  </div>
+</header>
+<div id="options" hidden>
+  <div id="who"></div>
+  <button id="swap" data-icon="turns">Swap riders</button>
+  <button id="browse" data-icon="camera">Import video</button>
+  <button id="report" data-icon="report">Coach report</button>
+  <button id="save" data-icon="report">Download coach report</button>
+  <button id="downloadData" data-icon="data">Download full timeline CSV</button>
+  <div id="pauseHint">Space plays the whole run. ← / → step one sample. Shift steps a full broadcast frame. Tap the chapter bar to seek.</div>
+</div>
+<div id="overlayTools" hidden>
+  <div class="mtools">
+    <label class="rng"><span id="mixLabel">Rival opacity</span><input id="mix" type="range" min="0" max="100" value="50"><output id="mixValue">50%</output></label>
+    <div class="grp"><button data-mix="blend">Whole frame</button><button data-mix="cut" aria-pressed="true">Riders only</button><button data-mix="wipe">Wipe</button></div>
+    <div class="grp"><button id="outlines" aria-pressed="true">Outline</button><button id="boards" aria-pressed="true">Board</button><button id="rig" aria-pressed="true">Body</button></div>
+    <div class="hint">The wide view keeps the original framing. In flight we align the tails, then follow board centers. Outside the trace both feeds play side by side.</div>
+  </div>
+</div>
+<div id="ruler"><input type="range" id="seek" class="sr" min="0" aria-label="Continuous playback position"></div>
+<div id="chapters"><div id="sections"></div><div id="progress"></div></div>
+<section id="screen" aria-label="Full run with course context">
+  <button id="lab">Replay lab</button>
+  <canvas id="surface" aria-label="Synchronized broadcast and athlete close-up"></canvas>
+  <button class="camPick glass" id="course" title="Cycle close-up with course, course only, and close-up" data-icon="camera"><span id="camera">Course + detail</span></button>
+  <div class="videoTools glass">
+    <button id="adjust" data-icon="adjust" title="Overlay controls" aria-label="Overlay controls"></button>
+    <button id="mark" data-icon="target" aria-pressed="true" title="Toggle markers" aria-label="Toggle markers"></button>
+    <button id="full" data-icon="full" aria-label="Full screen" title="Full screen"></button>
+  </div>
+  <div id="edgeNote" hidden></div>
+  <div id="readings">
+    <div class="speed team" data-role="you"><div class="idtag"><strong id="tagT"></strong><span class="detail">You</span></div><div class="velocity"><b id="spT"></b><span class="unit"></span></div><small id="acT"></small></div>
+    <div id="midbadge"><b id="gapValue"></b><small id="gapName"></small></div>
+    <div class="speed rival" data-role="opponent"><div class="idtag"><strong id="tagR"></strong><span class="detail">Opponent</span></div><div class="velocity"><b id="spR"></b><span class="unit"></span></div><small id="acR"></small></div>
+  </div>
+</section>
+<section id="dock" aria-label="Replay analysis">
+  <div class="dockbar"><div id="tabs" role="tablist" aria-label="Analysis"></div><div class="glass dockActions" id="dockActions"></div></div>
+  <div id="resizer"></div>
+  <div id="panel-plot" role="tabpanel"><output id="gapLead"></output><canvas id="graph" aria-label="Rotation over time"></canvas></div>
+  <div id="panel-splits" role="tabpanel" hidden></div>
+  <div id="panel-frames" role="tabpanel" hidden><div id="strip"></div></div>
+  <div id="panel-coach" role="tabpanel" hidden></div>
+  <div id="panel-data" role="tabpanel" hidden></div>
+  <div id="panel-edit" role="tabpanel" hidden>
+    <div class="reading">
+      <div class="btns"><select id="editing" aria-label="Edit rider"></select><button id="lift">Set takeoff</button><button id="touch">Set landing</button><button id="board">Mark board</button><button id="shoulders">Mark shoulders</button><button id="track">Track forward</button><button id="gap">Break trace</button><button id="undo">Undo</button><button id="restore">Reset edits</button></div>
+      <label id="independent" hidden>Opponent frame <input type="range" id="otherSeek" min="0" aria-label="Independent opponent frame"><output id="otherTime"></output></label>
+      <p id="help" role="status"></p>
+      <div class="btns"><span id="bounds"></span><button id="previousMark">Previous mark</button><button id="nextMark">Next mark</button><label id="slowLabel"><input id="slow" type="checkbox"> Slow replay / unknown speed</label></div>
+      <p>Mark the same end first each time. Track forward tests up to six local frames and stops on an uncertain match. Add points at least every 0.20 s, more often in a fast spin. Use Break trace at a cut or occlusion. Edits stay in this tab. Save the CSV before closing.</p>
+    </div>
+  </div>
+</section>
+<dialog id="air" aria-labelledby="heading">
+ <div class="top"><img src="mark.svg" width="35" height="35" alt=""> ECHO AIR &nbsp;/&nbsp; REPLAY LAB <button id="closeLab" aria-label="Close lab">✕</button></div>
+ <h2 id="heading">What changes before landing?</h2>
+ <p id="intro">Compare two Aspen jumps from takeoff to contact. Follow the board in the image plane. The 720 label comes from the trick record.</p>
+ <button class="route" id="jumpRoute"><b>01</b><span>Start at takeoff<small>Press Play at 0.5×. Switch between Rate and Rotation.</small></span></button>
+ <button class="route" id="landRoute"><b>02</b><span>Compare the last 0.20 s<small>Align both landings. Step through contact in Frames.</small></span></button>
+ <button class="route" id="pipeRoute"><b>03</b><span>Inspect a halfpipe hit<small>Compare tilt at re-entry. The tips are hard to distinguish.</small></span></button>
+ <button class="route" id="clipRoute"><b>04</b><span>Review your own video<small>Mark takeoff, landing and both board ends in Edit.</small></span></button>
+ <div id="cloud">
+   <div class="actions"><button id="check">Check landing</button><button id="pin">Pin frame</button><button id="cue">AI question</button></div>
+   <div id="results" role="status"></div><div id="cueText" role="status"></div>
+   <div id="saved"></div>
+   <p class="fine" id="privacy">Check sends board coordinates and timing only. Pins expire after 24 hours. AI uses a preset question topic, never video.</p>
+ </div>
+ <p class="fine" id="returnHint">Open Replay lab on the video to return here.</p>
+</dialog>
+<dialog id="importer">
+ <form id="choose"><div class="top"><h2>Import video</h2><button type="button" id="cancel" aria-label="Close">✕</button></div>
+ <p>Use one continuous jump per file. Choose a standard H.264 MP4 or MOV up to 2 minutes and 200 MiB. Your footage stays on this device.</p>
+ <label class="file">● &nbsp;You<input type="file" required id="fileA" accept=".mp4,.mov,video/mp4,video/quicktime"></label>
+ <label class="file">▲ &nbsp;Opponent · optional<input type="file" id="fileB" accept=".mp4,.mov,video/mp4,video/quicktime"></label>
+ <label><input type="checkbox" id="real"> I confirm normal-speed footage</label>
+ <p id="problem" role="alert"></p><button id="load" type="submit">Open in replay</button>
+ </form>
+</dialog>
+<div id="loading" role="status">Opening the course view…</div>
+</main>
+<script src="comparison.js"></script>
+<script src="studio.js"></script>
+<script src="import.js"></script>
+<script type="module" src="run.js"></script>
+</body></html>

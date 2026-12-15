@@ -1,0 +1,12 @@
+.dist/
+.wrangler/
+node_modules/
+*.log
+.env*
+.dev.vars*
+.DS_Store
+*.mp4
+*.mov
+*.webp
+*.bin
+**/frames/
