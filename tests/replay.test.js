@@ -80,7 +80,10 @@ test('private assets and service calls require a reviewer cookie',async()=>{
   const env={PUBLIC:['/index.html'],ASSETS:{fetch:()=>new Response('asset')}}
   for(const route of ['/clips/T-1.bin','/%63lips/M-2.bin','/api/pins','/api/check','/catalog.json/'])
     assert.equal((await worker.fetch(new Request(base+route),env)).status,403)
-  assert.deepEqual(await (await worker.fetch(new Request(base+'/catalog.json'),env)).json(),{})
+  const catalog=async()=>await (await worker.fetch(new Request(base+'/catalog.json'),env)).json()
+  assert.deepEqual(await catalog(),{importsOnly:true})
+  env.PUBLIC.push('/demo/sample.json')
+  assert.deepEqual(await catalog(),{})
 })
 test('session exchange requires same origin and a valid code',async()=>{
   const code=crypto.randomUUID()

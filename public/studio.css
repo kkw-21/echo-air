@@ -309,7 +309,7 @@ header nav button.on,header .grp button.on{background:#e4e3e01a;box-shadow:inset
 @media (max-height:560px){.brand{width:83px;height:35px}}
 
 @media(max-width:390px){#pairSel{max-width:calc(100% - 236px);padding:3px}header nav button,header .grp button{padding-inline:4px;font-size:10px}#more{padding:3px}.transport button{padding-inline:4px}.transport select{padding-inline:3px}}
-@media(max-width:370px){#gapLead{left:50%;transform:translate(-50%,-50%)}#tabs button{padding-inline:7px}.brand{display:none}#pairSel{max-width:42vw}.viewSettings{gap:0}}
+@media(max-width:370px){#gapLead{left:50%;transform:translate(-50%,-50%)}#tabs button{padding-inline:7px}.brand{width:52px}.viewSettings{gap:0}}
 @media(max-height:560px){#timecode{font-size:11px}header{scrollbar-width:none}.mtools button{padding:2px 5px}}
 @container (height < 370px){
  #screen #readings{width:fit-content;max-width:100%;margin:auto;padding:4px 11px;background:linear-gradient(#0c1626ba,#090f1ae6);border:1px solid #e4e3e01c;border-radius:13px}
@@ -429,7 +429,7 @@ header button[aria-pressed=true],.videoTools button[aria-pressed=true]{backgroun
   #pairSel{max-width:calc(100% - 225px)}
   #readings small{font-size:9px}
 }
-@media(max-width:370px){#pairSel{max-width:38vw}}
+@media(max-width:370px){#pairSel{max-width:calc(100% - 230px)}}
 @media(max-height:560px){
   #ruler{height:31px}#readings{bottom:31px}
   #readings .speedSource{display:none}

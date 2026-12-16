@@ -1,5 +1,6 @@
+import {audit} from './audit.js'
 import {motion} from './analysis.js'
-import {loadCatalog, imageSource} from './catalog.js'
+import {loadCatalog, imageSource, preloadNext} from './catalog.js'
 const $=id=>document.getElementById(id)
 const {clamp}=replayUI, {time,nearest,duration}=motion
 const known=Number.isFinite
@@ -11,6 +12,8 @@ const html=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const put=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=v}
 const available=await loadCatalog()
 const db=available.riders
+const reviewed=!!available.batch
+const isS4=r=>r.s4||r.stats
 const params=new URLSearchParams(location.search)
 for(const [k,v] of new URLSearchParams(location.hash.slice(1)))params.set(k,v)
 const opts={T:['T','M'],M:['M','T'],liu:['liu','ai'],ai:['ai','liu']}
@@ -126,7 +129,7 @@ function select(riders,position,panel){
   draw(idx)
 }
 function contextTitle(){
-  return lead.synthetic?'Snowboard jump · 3D sample':lead.local?'Local video review':lead.pipe?'Aspen · Halfpipe hits':'Aspen S4 · Backside 720 · Run 1'
+  return lead.local?'Local video review':lead.pipe?'Aspen · Halfpipe hits':'Aspen S4 · Backside 720 · Run 1'
 }
 // Bound concurrent image reads on loopback as well as the hosted build.
 // A seek takes priority over lookahead. The decoded frame cache is bounded too.
@@ -175,6 +178,7 @@ function request(r,i,ahead=false){
 }
 function prefetch(){
   if(lead.local)return
+  if(playing)for(const r of pair)preloadNext(available,r,indexAt(r,idx))
   for(let n=1;n<=(playing?7:2);n++)for(const r of pair)request(r,indexAt(r,idx+n),true)
 }
 function saveState(){
@@ -351,7 +355,7 @@ function paint(){
   // Fit native frames without stretching. When overlaid, register a common pivot
   // (tail at lift, then midpoint) without rotating or time-warping either image.
   const cols=stack?1:pair.length
-  const rows=narrow&&cols===2&&(!close||lead.stats&&!pip)&&height>260?2:1
+  const rows=narrow&&cols===2&&(!close||isS4(lead)&&!pip)&&height>260?2:1
   const top=edit?Math.min(50,height*.18):startY
   const views=pair.map((r,j)=>{
     const width=w*rows/cols
@@ -367,7 +371,7 @@ function paint(){
     return {box,pivot,mid,s:Math.max(.01,s)}
   })
   if(stack){
-    if(lead.stats){
+    if(isS4(lead)){
       const common=Math.min(...views.map(v=>v.s))
       views.forEach(v=>v.s=common)
     }
@@ -443,7 +447,7 @@ function metrics(){
   if(ui.active()==='frames')for(const b of $('strip').children){
     const current=+b.dataset.go===idx
     b.setAttribute('aria-current',current)
-    if(current&&lead.stats&&sync==='touch'){
+    if(current&&isS4(lead)&&sync==='touch'){
       const strip=$('strip')
       strip.scrollLeft=b.offsetLeft-strip.firstElementChild.offsetLeft-(strip.clientWidth-b.clientWidth)/2
     }
@@ -528,7 +532,6 @@ function dataPanel(){
   ])+'<p>'+method()+'</p></div>'
 }
 function method(){
-  if(lead.synthetic)return '3D sample. Each rider spins once in 1.40 s. The angle on screen also depends on the ramp, landing slope and camera angle.'
   return (lead.pipe?'Pipe tips are unordered. Read local tilt changes modulo 180°, never a spin count. The two hits differ in trick and view.':
     'Angles are 2D projections, counterclockwise positive. Board turn starts at lift. A projected angle cannot identify three-dimensional under-rotation.')+
     ' Rates use a local linear fit over ±0.10 s. Dashed axes mark limited visibility or interpolation. Body markers show only available observations.'+
@@ -547,7 +550,7 @@ function splitsPanel(){
 }
 function evidence(){
   // Include both endpoints of the terminal window on the native field clock.
-  if(lead.stats&&sync==='touch'&&lead.last){
+  if(isS4(lead)&&sync==='touch'&&lead.last){
     const start=lead.last.at
     return Array.from({length:lead.touch-start+1},(_,i)=>{
       const n=start+i
@@ -624,7 +627,7 @@ function measures(){
 function limits(){
   let s=method()
   if(lead.stats)s+=' Torso tilt follows the hip to shoulder midpoint at contact. Torso rise is the change in the shoulder–hip midpoint against the registered background, divided by image height. This short window does not measure peak height. Entry and exit use separate gates. No calibrated km/h.'
-  if(lead.stats&&pair.every(r=>!r.dirty))s+=' Moving both contacts one field earlier changes the magnitude of the final turn difference from 28.1° to 21.1°. Momo’s tail is partly hidden.'
+  if(isS4(lead)&&pair.every(r=>!r.dirty))s+=' Moving both contacts one field earlier changes the magnitude of the final turn difference from 28.1° to 21.1°. Momo’s tail is partly hidden.'
   if(lead.local)s+=' Local clips use browser-decoded frames. For interlaced video, check both fields in the original footage. No surveyed reference for jump height or speed. Confirm the timing of each file separately. Break the trace at cuts.'
   return s
 }
@@ -779,7 +782,8 @@ $('pairSel').onchange=e=>{
   const k=e.target.value
   if(k==='import'){$('pairSel').value=lead.local?'local':lead.key;openDialog();return}
   sync='lift'
-  select(k==='local'?local:opts[k].map(c=>db[c]),0,k==='local'?'edit':'gap')
+  if(k==='local')select(local,0,'edit')
+  else route(k,'lift',db[k].lift,'rate')
   e.target.blur()
 }
 $('add').onclick=$('browse').onclick=openDialog
@@ -850,15 +854,26 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){cancelPick();updateHelp();draw(idx)}
   if(e.key===' '&&!e.target.matches('summary')){e.preventDefault();play()}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-    e.preventDefault();jump(idx+(e.key==='ArrowRight'?1:-1)*(e.shiftKey&&lead.stats?2:1))
+    e.preventDefault();jump(idx+(e.key==='ArrowRight'?1:-1)*(e.shiftKey&&isS4(lead)?2:1))
   }
 })
 function launch(){
+  if(available.importsOnly){
+    const link=document.createElement('a')
+    link.href='https://echo-air.echo-kkw21.workers.dev/'
+    link.textContent='Watch the hosted Aspen sample'
+    const button=document.createElement('button')
+    button.textContent='Import your own video'
+    button.onclick=openDialog
+    $('loading').replaceChildren(link,button)
+    openDialog()
+    return
+  }
   const k=db[params.get('rider')]&&Object.hasOwn(opts,params.get('rider'))?params.get('rider'):params.get('you')==='momo'?'M':'T'
   const r=db[k],phase=params.get('phase')
   sync=params.get('sync')==='touch'||(!params.has('sync')&&phase==='land')?'touch':'lift'
-  camera=clamp(parseInt(params.get('camera')??(r.synthetic?'1':'0'))||0,0,2)
-  overlaid=params.get('view')!=='split'&&!r.pipe&&!r.synthetic
+  camera=clamp(parseInt(params.get('camera')??(r.s4?'2':'0'))||0,0,2)
+  overlaid=!r.pipe&&(params.has('view')?params.get('view')==='overlay':!r.s4)
   $('speed').value='0.5'
   let pos=r.lift
   // Keep shared links to the seven earlier diagnostic windows on their source samples.
@@ -875,26 +890,20 @@ launch()
 
 // Replay lab: transport shortcuts stay local. Network actions are explicit.
 const lab=$('air')
-const reviewed=!!available.batch
 const preview=$('preview'),watch=$('watch'),privateFilm=reviewed&&available.reviewDemo
-preview.poster=privateFilm?'/review-poster.jpg':'./demo/poster.jpg'
-preview.src=privateFilm?'/review-demo.mp4':'./demo/walkthrough.mp4'
-if(privateFilm){
-  $('getSample').hidden=true
-  put('demoCaption','Tess Coady vs Momo Suzuki · Aspen 2026')
-  // The previous HTML can briefly coexist with the new module during rollout.
-  if($('chaptersFilm')){
-    $('eventName').hidden=$('chaptersFilm').hidden=false
-    put('reviewHint','2026 Aspen Snowboard Slopestyle · WORLD DIRTY · Challenge review only')
-    put('landHint','Step through 13 broadcast fields. Dashed marks flag uncertain board tips.')
-  }
-  put('demoText','The same slopestyle jump, aligned at contact. Coady’s board turns 85.7 degrees on screen in the last 0.20 seconds, Suzuki’s 113.8. The gap falls from 28.1 to 21.1 degrees when both contacts move one field earlier.')
-  put('runtime','0:24')
+const filmAvailable=privateFilm||!!available.sampleBatch
+if(filmAvailable){
+  preview.poster=privateFilm?'/review-poster.jpg':'./demo/aspen.jpg'
+  preview.src=privateFilm?'/review-demo.mp4':'./demo/aspen.mp4'
+  $('chaptersFilm').hidden=false
+}else{
+  document.querySelector('.showcase').hidden=true
+  document.querySelector('.welcomeGrid').style.gridTemplateColumns='1fr'
 }
 function showCover(){
   preview.controls=false
   watch.hidden=false
-  put('watchLabel',preview.ended?'Replay demo':privateFilm?'Watch Aspen demo':'Watch demo')
+  put('watchLabel',preview.ended?'Replay demo':'Watch Aspen demo')
 }
 function videoFailure(){
   showCover()
@@ -958,31 +967,33 @@ function openLab(){
   stop()
   ui.dismiss()
   put('results','');put('cueText','')
-  $('cloud').hidden=!reviewed
   $('pipeRoute').hidden=!reviewed
   $('howTo').open=false
-  $('cue').hidden=$('pin').hidden=!!lead.local
+  $('cue').hidden=$('pin').hidden=!reviewed||!!lead.local
   if(!reviewed){
-    put('heading',lead.local?'Review your own clip':'See the spin before landing')
-    put('intro',lead.local?'Set takeoff and landing in Edit. Mark the same end of the board first on every frame.':'Both riders spin once in 1.40 seconds. Which board turns more in the final 0.20 seconds?')
     $('clipRoute').querySelector('b').textContent='03'
-  } else {
-    put('heading',lead.local?'Check your own clip':lead.pipe?'How does the board meet the wall?':'How much turn is left at landing?')
-    put('intro',lead.local?'Set takeoff and landing, then mark both board ends. Check landing compares two possible contact times.':
-      lead.pipe?'These are different tricks. Follow the board line at re-entry and compare the frames on either side of contact.':
-      'Coady and Suzuki differ by 28.1° on screen in the final 0.20 s. Use Check landing to see what changes one field earlier.')
-    api('pins').then(showPins).catch(e=>put('results',e.message))
+    put('privacy','Check landing recalculates the gap one field earlier in this browser. Your video stays on this device.')
+    put('check','Check landing · one field earlier')
+  }else api('pins').then(showPins).catch(e=>put('results',e.message))
+  if(available.importsOnly){
+    $('jumpRoute').hidden=$('landRoute').hidden=true
+    $('eventName').hidden=true
+    $('clipRoute').querySelector('b').textContent='01'
   }
+  put('heading',lead.local?'Check your own clip':lead.pipe?'How does the board meet the wall?':'Who turns more just before landing?')
+  put('intro',lead.local?'Set takeoff and landing in Edit. Mark both tips in the same order on every frame.':
+    lead.pipe?'Follow the board at re-entry and compare the fields on either side of contact.':
+    'Follow the board tips, then line up the landings. The angle measures what you see on screen.')
   lab.showModal()
-  watch.focus({preventScroll:true})
+  if(filmAvailable)watch.focus({preventScroll:true})
   lab.scrollTop=0
 }
 function route(key,anchor,sample,panel='frames'){
   lab.close()
   sync=anchor
-  const landing=db[key].stats&&anchor==='touch'&&panel==='frames'
-  overlaid=!landing&&!db[key].pipe&&!db[key].synthetic
-  camera=db[key].synthetic?1:landing?2:0
+  const detail=db[key].s4||db[key].stats&&anchor==='touch'&&panel==='frames'
+  overlaid=!detail&&!db[key].pipe
+  camera=detail?2:0
   select(opts[key].map(c=>db[c]),sample,panel)
 }
 $('jumpRoute').onclick=()=>{
@@ -1012,7 +1023,7 @@ $('check').onclick=()=>runAction($('check'),async()=>{
     lift:r.lift,touch:r.touch,width:r.width,pipe:!!r.pipe,replay:!!r.replay,
     samples:r.marks.map((m,i)=>[time(r,i),(m.break?1:0)+(m.cut?2:0),...(m.axis||[])])
   }))
-  const results=await api('check',payload)
+  const results=reviewed?await api('check',payload):payload.map(audit)
   const lines=['Last 0.20 s  /  marked → one sample earlier']
   results.forEach((p,j)=>lines.push(short(pair[j])+'   '+num(p.final,1,'°')+' → '+num(p.earlier,1,'°')+'  ·  '+p.coverage+'% traced'))
   if(results.length===2&&!lead.pipe&&results.every(p=>known(p.final)&&known(p.earlier))){
@@ -1023,4 +1034,6 @@ $('check').onclick=()=>runAction($('check'),async()=>{
   put('results',lines.join('\n'))
   $('results').scrollIntoView({block:'nearest'})
 })
-if(!params.has('sample')&&!params.has('rider')&&!$('importer').open)openLab()
+if(!available.importsOnly&&!$('importer').open&&(
+  !params.has('sample')&&!params.has('rider')||!reviewed&&params.get('sample')==='0'
+))openLab()

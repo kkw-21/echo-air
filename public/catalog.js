@@ -10,14 +10,18 @@ export async function loadCatalog(){
     const catalog=await (await fetch('./catalog.json',{cache:'no-store'})).json()
     if(catalog.riders)return catalog
     if(token!==null)throw Error('Allow first-party cookies, then reopen the full review link.')
-    const demo=await fetch('./demo/sample.json')
-    if(!demo.ok)throw Error('Could not load sample runs. Reload Echo Air.')
     const [jump,pipe]=document.querySelectorAll('#pairSel optgroup')
     pipe.remove()
-    jump.label='Snowboard jump · 3D sample'
-    jump.children[0].textContent='Blue vs Coral · sample'
-    jump.children[1].textContent='Coral vs Blue · sample'
-    return await demo.json()
+    if(catalog.importsOnly){
+      jump.remove()
+      return {importsOnly:true,riders:{}}
+    }
+    const demo=await fetch('./demo/sample.json')
+    if(!demo.ok)throw Error('Could not load the Aspen sample. Reload Echo Air.')
+    const sample=await demo.json()
+    if(!sample.riders?.T?.s4)throw Error('The Aspen sample is updating. Please reload.')
+    jump.label='Aspen · Women’s slopestyle · S4'
+    return sample
   }catch(err){
     message.textContent=err.message
     const link=document.createElement('a')
@@ -43,8 +47,7 @@ async function unpack(url){
   }
   return out
 }
-export async function imageSource(catalog,key){
-  const [,k,n]=key.match(/^([a-zA-Z]+)(\d+)$/)
+function batchFor(catalog,k,n){
   const size=catalog.batch||catalog.sampleBatch
   const file=k+'-'+Math.floor(n/size)
   const url=catalog.batch?'/clips/'+file+'.bin':'./demo/'+file+'.frames'
@@ -54,7 +57,18 @@ export async function imageSource(catalog,key){
     job.catch(()=>{if(batches.get(url)===job)batches.delete(url)})
     if(batches.size>10)batches.delete(batches.keys().next().value)
   }
-  const blob=(await batches.get(url))[n%size]
+  return batches.get(url)
+}
+// Start fetching the next compressed batch while the current one plays.
+export function preloadNext(catalog,run,n){
+  const size=catalog.sampleBatch
+  if(!size||!run.s4)return
+  const next=(Math.floor(n/size)+1)*size
+  if(next<run.marks.length)batchFor(catalog,run.key,next)
+}
+export async function imageSource(catalog,key){
+  const [,k,n]=key.match(/^([a-zA-Z]+)(\d+)$/)
+  const blob=(await batchFor(catalog,k,n))[n%(catalog.batch||catalog.sampleBatch)]
   return new Promise((resolve,reject)=>{
     const reader=new FileReader()
     reader.onload=()=>resolve(reader.result)

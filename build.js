@@ -1,3 +1,4 @@
+import {sampleCatalog} from './sample.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
@@ -7,19 +8,26 @@ fs.rmSync('.dist',{recursive:true,force:true})
 fs.mkdirSync(out,{recursive:true})
 const files=fs.readdirSync('public').filter(f=>/^[\w-]+\.(js|html|css|svg)$/.test(f))
 for (const name of files) fs.copyFileSync('public/'+name,out+'/'+name)
-// Only these original, rendered samples may be served without review access.
-const demos=['sample.json','walkthrough.mp4','poster.jpg','blue.mp4']
-for(const rider of ['T','M'])for(let i=0;i<5;i++)demos.push(rider+'-'+i+'.frames')
-fs.mkdirSync(out+'/demo')
-for(const name of demos){
-  const key='demo/'+name
-  fs.copyFileSync('public/'+key,out+'/'+key)
-  files.push(key)
+fs.copyFileSync('public/us-ski-echo.png',out+'/us-ski-echo.png')
+files.push('us-ski-echo.png')
+function pack(directory,key,count,batch,start=0){
+  for(let i=0;i<count;i+=batch){
+    const parts=[]
+    for(let j=i;j<Math.min(i+batch,count);j++){
+      const frame=fs.readFileSync(path.join(frames,key+(start+j)+'.webp'))
+      const size=Buffer.alloc(4)
+      size.writeUInt32LE(frame.length)
+      parts.push(size,frame)
+    }
+    const name=directory+'/'+key+'-'+i/batch+(directory==='demo'?'.frames':'.bin')
+    fs.writeFileSync(out+'/'+name,Buffer.concat(parts))
+    if(directory==='demo')files.push(name)
+  }
 }
-const {AIR_FRAMES:frames,AIR_CODE_FILE:secret,AIR_REVIEW_DEMO:movie}=process.env
-if(movie&&(!frames||!secret))throw Error('Private preview requires a reviewer pack.')
-const vars={PUBLIC:files.map(f=>'/'+f)}
-if(!frames && !secret)fs.writeFileSync(out+'/catalog.json','{}')
+const {AIR_FRAMES:frames,AIR_CODE_FILE:secret,AIR_REVIEW_DEMO:movie,AIR_ASPEN_SAMPLE:sample}=process.env
+if((movie||sample)&&(!frames||!secret))throw Error('Expected the reviewed Aspen pack.')
+const vars={}
+if(!frames && !secret)fs.copyFileSync('public/catalog.json',out+'/catalog.json')
 if(frames || secret) {
   if(!frames || !secret) throw Error('Set both AIR_FRAMES and AIR_CODE_FILE.')
   const code=fs.readFileSync(secret,'utf8').trim()
@@ -31,15 +39,18 @@ if(frames || secret) {
   const batch=18
   for(const [key,r] of Object.entries(catalog.riders)){
     if(!['T','M','ai','liu'].includes(key))throw Error('Unknown rider')
-    for(let i=0;i<r.marks.length;i+=batch){
-      const parts=[]
-      for(let j=i;j<Math.min(i+batch,r.marks.length);j++){
-        const frame=fs.readFileSync(path.join(frames,key+j+'.webp'))
-        const size=Buffer.alloc(4)
-        size.writeUInt32LE(frame.length)
-        parts.push(size,frame)
-      }
-      fs.writeFileSync(out+'/clips/'+key+'-'+i/batch+'.bin',Buffer.concat(parts))
+    pack('clips',key,r.marks.length,batch)
+  }
+  // Only opt in with an explicitly prepared demonstration directory.
+  if(sample){
+    const demo=sampleCatalog(catalog)
+    fs.mkdirSync(out+'/demo')
+    fs.writeFileSync(out+'/demo/sample.json',JSON.stringify(demo))
+    files.push('demo/sample.json')
+    for(const key of ['T','M'])pack('demo',key,demo.riders[key].marks.length,demo.sampleBatch,145)
+    for(const name of ['aspen.mp4','aspen.jpg']){
+      fs.copyFileSync(path.join(sample,name),out+'/demo/'+name)
+      files.push('demo/'+name)
     }
   }
   if(movie){
@@ -48,6 +59,7 @@ if(frames || secret) {
   }
   fs.writeFileSync(out+'/catalog.json',JSON.stringify({...catalog,batch,reviewDemo:!!movie}))
 }
+vars.PUBLIC=files.map(f=>'/'+f)
 fs.copyFileSync('src/worker.js','.dist/worker.js')
 const config={
   name:'echo-air',main:'worker.js',compatibility_date:'2026-07-01',workers_dev:true,preview_urls:false,

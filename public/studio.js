@@ -36,7 +36,7 @@ const replayUI = (()=>{
       studio.style.setProperty('--screen-y',$('screen').offsetTop+'px')
     }
     document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',svg(el.dataset.icon)))
-    $('brand').innerHTML='<img src="mark.svg" alt=""><span>Echo <em>Air</em></span>'
+    $('brand').innerHTML='<img src="us-ski-echo.png" alt="U.S. Ski &amp; Snowboard × Echo" width="1344" height="756">'
     $('transport').innerHTML=iconButton('toStart','reset','Back to start')+
       iconButton('prev','prev','Previous step (←)')+'<button id="play" title="Play / pause (Space)">Play</button>'+
       iconButton('next','next','Next step (→)')+

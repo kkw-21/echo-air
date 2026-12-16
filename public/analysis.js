@@ -60,7 +60,7 @@ const motion=(()=>{
         }
         if(n>=3&&n*xx>x*x)m.rate=(n*xy-x*y)/(n*xx-x*x)
         // Retain the native, unrounded landmarks on the reviewed S4 path.
-        if(channel==='axis'&&r.stats&&!r.dirty){
+        if(channel==='axis'&&(r.stats||r.s4)&&!r.dirty){
           m.rate=f[i].rate
           m.turn=f[i].deg
         }

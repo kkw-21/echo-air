@@ -1,6 +1,3 @@
-#studio .brand{clip-path:none;width:auto;gap:7px;font-weight:740;letter-spacing:-.6px;font-size:17px;white-space:nowrap}
-#studio .brand img{width:34px;height:34px}
-#studio .brand em{color:#82ddff;font-style:normal}
 #screen #lab{position:absolute;left:50%;transform:translateX(-50%);top:13px;z-index:4;border:1px solid #b9efff70;background:#081b2ce6;color:#b7eaff;font-weight:650;font-size:12px;height:33px;white-space:nowrap;padding:0 14px;border-radius:32px}
 #screen #lab:hover{background:#164164}
 #air{width:min(1080px,94vw);max-width:none;max-height:94dvh;padding:clamp(16px,2.2vw,28px);overflow:auto;overscroll-behavior:contain;border-color:#41536a;box-shadow:0 24px 90px #0009;background:radial-gradient(ellipse at top right,#19354e,transparent 65%),#0c1420;color:#f5f8ff}
@@ -26,7 +23,6 @@
 #air #cueText{color:#a9f2dd;margin:9px 0 0;font-size:13px}
 #air #cueText:empty{display:none}
 #air #intro{margin-bottom:12px}
-@media(max-width:1050px){#studio .brand span{display:none}}
 @media(max-width:490px){#screen #lab{top:10px;font-size:11px;height:27px}}
 #air .welcomeGrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(295px,1fr);gap:clamp(18px,2.4vw,32px);align-items:center;margin:18px 0}
 #air .film{position:relative;background:#08111c;overflow:hidden;aspect-ratio:16/9;border-radius:15px;box-shadow:0 0 0 1px #e2f1ff2b,0 9px 25px #0004}
@@ -73,3 +69,33 @@
 #air #chaptersFilm button[aria-current=time]{background:#b2e5ff;color:#092542}
 #air #reviewHint{margin-top:6px;line-height:1.45}
 @media(max-width:500px){#air #chaptersFilm button{flex:1 0 40%}}
+
+#air .top img{width:106px;height:auto;flex:none}
+#air .top{gap:16px}
+#air #eventName{letter-spacing:.02em}
+#air #check{font-weight:680}
+#air .guide h2{font-size:clamp(25px,2.5vw,34px)}
+#air .filmInfo{color:#d3e5f7;font-size:13px}
+#air .filmInfo strong{font-weight:600}
+#air .filmInfo span:last-child{color:#a5bcd4;font-size:12px}
+#air .guide small{line-height:1.45}
+#air #intro strong{color:#dff4ff}
+#air #cloud:not([hidden]){margin-top:12px}
+#air .actions button:only-child{flex:0 0 auto}
+#air #results{font-variant-numeric:tabular-nums}
+#air .how{margin:8px 0 0}
+#air .how summary{font-size:14px}
+#air #privacy:empty{display:none}
+#studio #loading a{color:#99dfff}
+@media(max-width:800px){
+ #air .top img{width:82px}
+ #air .top{gap:10px}
+ #air .filmInfo{font-size:12px}
+ #air .filmInfo span:last-child{font-size:11px}
+ #air #eventName{font-size:11px}
+}
+@media(max-width:400px){
+ #air .top img{width:65px}
+ #air .top{gap:6px;letter-spacing:.2px}
+ #air .guide h2{font-size:23px}
+}

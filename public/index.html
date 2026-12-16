@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Echo Air · Snowboard Rotation Lab</title>
-<meta name="description" content="Review the Aspen slopestyle landing comparison with your challenge link, or practice measuring snowboard rotation with a sample video.">
-<link rel="icon" href="mark.svg">
+<title>U.S. Ski &amp; Snowboard × Echo · Echo Air</title>
+<meta name="description" content="Replay Tess Coady and Momo Suzuki at Aspen. Compare their board angles in the last 0.20 seconds before landing or import your own jump.">
+<link rel="icon" href="us-ski-echo.png">
 <link rel="stylesheet" href="comparison.css">
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="overlay.css">
@@ -90,12 +90,12 @@
   </div>
 </section>
 <dialog id="air" aria-labelledby="heading">
- <div class="top"><img src="mark.svg" width="35" height="35" alt=""> ECHO AIR &nbsp;/&nbsp; REPLAY LAB <button id="closeLab" aria-label="Close lab">✕</button></div>
+ <div class="top"><img src="us-ski-echo.png" width="1344" height="756" alt="U.S. Ski &amp; Snowboard × Echo"> ECHO AIR &nbsp;/&nbsp; REPLAY LAB <button id="closeLab" aria-label="Close lab">✕</button></div>
  <div class="welcomeGrid">
   <div class="showcase">
    <div class="film">
     <video id="preview" playsinline preload="none" aria-label="Snowboard replay walkthrough" aria-describedby="demoCaption demoText"></video>
-    <button id="watch" type="button"><span class="playIcon" aria-hidden="true">▶</span><span id="watchLabel">Watch demo</span><span id="runtime">0:17</span></button>
+    <button id="watch" type="button"><span class="playIcon" aria-hidden="true">▶</span><span id="watchLabel">Watch Aspen demo</span><span id="runtime">0:24</span></button>
    </div>
    <nav id="chaptersFilm" aria-label="Aspen demo chapters" hidden>
     <button data-time="0">0:00 Jump</button>
@@ -103,27 +103,29 @@
     <button data-time="11">0:11 Landing</button>
     <button data-time="20">0:20 Result</button>
    </nav>
-   <div class="filmInfo"><span id="demoCaption">3D sample · Blue vs Coral</span><a href="./demo/blue.mp4" id="getSample" download="Echo-Air-Blue.mp4">Download sample MP4 ↓</a></div>
-   <span class="sr" id="demoText">The blue rider jumps, spins and lands. Side by side, the blue board turns 37.8 degrees in the final 0.20 seconds and the coral board turns 8.1 degrees. Open Frames to inspect contact.</span>
-   <p id="reviewHint" class="fine">Challenge reviewers can watch the real Aspen jumps by opening the full private link in Team Echo’s submission.</p>
+   <div class="filmInfo"><strong id="demoCaption">Tess Coady vs Momo Suzuki</strong><span>2026 Aspen · Slopestyle</span></div>
+   <span class="sr" id="demoText">Coady and Suzuki jump in the women’s slopestyle event. Over the last 0.20 seconds Coady’s board turns 85.7 degrees on screen and Suzuki’s turns 113.8. Changing the timing of contact by one field reduces the gap from 28.1 to 21.1 degrees.</span>
+   <p id="reviewHint" class="fine">Source footage from the U.S. Ski &amp; Snowboard challenge. Dashed lines mark uncertain board positions.</p>
    <p id="videoIssue" role="status" hidden></p>
   </div>
   <div class="guide">
-   <div id="eventName" hidden>Aspen · Women’s slopestyle · Run 1 · S4</div>
-   <h2 id="heading">See the spin before landing</h2>
-   <p id="intro">Watch the demo, then try the same moves in the lab.</p>
-   <button class="route" id="jumpRoute"><b>01</b><span>Play from takeoff<small>Watch at 0.5×. Rate shows how fast the board turns. Rotation shows how far.</small></span></button>
-   <button class="route" id="landRoute"><b>02</b><span>Compare the last 0.20 s<small id="landHint">Line up both landings. In Frames, step with ← and → to check first contact.</small></span></button>
+   <div id="eventName">Women’s slopestyle · Run 1 · Jump S4</div>
+   <h2 id="heading">Who turns more just before landing?</h2>
+   <p id="intro">Follow the board tips, then line up the landings. The angle measures what you see on screen.</p>
+   <button class="route" id="jumpRoute"><b>01</b><span>Play from takeoff<small>Watch both jumps at half speed. Select Rotation to see how far each board turns.</small></span></button>
+   <button class="route" id="landRoute"><b>02</b><span>Compare the last 0.20 s<small id="landHint">Tap a thumbnail or use ← and → to step through 13 fields up to first contact.</small></span></button>
    <button class="route" id="pipeRoute"><b>03</b><span>Inspect a halfpipe hit<small>Compare the board tilt as each rider returns to the wall.</small></span></button>
-   <button class="route" id="clipRoute"><b>04</b><span>Review your own video<small>Import a clip, set takeoff and landing, then mark both ends of the board.</small></span></button>
+   <button class="route" id="clipRoute"><b>04</b><span>Review your own video<small>Import a clip, mark the takeoff and landing, then trace both board tips.</small></span></button>
   </div>
  </div>
- <details id="howTo"><summary>How to mark a jump and export results</summary>
+ <details id="howTo" class="how"><summary>How to read the replay and analyze your own jump</summary>
   <ol>
-   <li>Try the downloadable Blue sample or use your own continuous H.264 MP4 or MOV. Check normal speed only for footage recorded in real time.</li>
-   <li>In <strong>Edit</strong>, scrub to the last frame on the lip and set takeoff. Move to the first frame back on snow and set landing. For Blue, use frames 21 and 63, counting from zero.</li>
-   <li>Mark both tips in the same order every time. On Blue, mark the turquoise tip first and the orange tip second. Check each tracking suggestion and correct the points if they drift. Break the trace at a cut.</li>
-   <li>Read <strong>Coach</strong> for findings. Use the ••• menu to download the report or timeline CSV before leaving. Angles describe the board on screen, not a competition score.</li>
+   <li><strong>Watch the sample.</strong> Select Play from takeoff. Space pauses playback. Rate shows degrees per second. Rotation shows the angle since takeoff. Select Overlay to align the boards.</li>
+   <li><strong>Inspect contact.</strong> Open Replay lab and select Compare the last 0.20 s. The two riders line up at first contact. Arrow keys step one broadcast field. Shift + arrow steps a whole frame.</li>
+   <li><strong>Check landing.</strong> Compare the marked contact with one field earlier. Camera angle and hidden board tips affect the result. The projected angle cannot establish a 3D spin or a score.</li>
+   <li><strong>Try your own jump.</strong> Import one or two continuous H.264 MP4 or MOV clips. Confirm normal speed only if known. In Edit, set takeoff at the last frame on the lip and landing at first contact.</li>
+   <li><strong>Mark both tips</strong> in the same order every time. Check tracking suggestions and correct drifting points. Break the trace at cuts.</li>
+   <li><strong>Save your analysis.</strong> Open Coach for findings. Use the ••• menu to download the report or timeline CSV before leaving.</li>
   </ol>
  </details>
  <div id="cloud">
@@ -140,7 +142,7 @@
  <label class="file">● &nbsp;You<input type="file" required id="fileA" accept=".mp4,.mov,video/mp4,video/quicktime"></label>
  <label class="file">▲ &nbsp;Opponent · optional<input type="file" id="fileB" accept=".mp4,.mov,video/mp4,video/quicktime"></label>
  <label><input type="checkbox" id="real"> I confirm normal-speed footage</label>
- <p>Need a practice clip? <a href="./demo/blue.mp4" download="Echo-Air-Blue.mp4">Download Blue’s sample MP4</a> and select it above. Use takeoff at 0.70 s and landing at 2.10 s.</p>
+ <p>In Edit, choose Set takeoff and Set landing, then use Mark board to trace both tips in the same order.</p>
  <p id="problem" role="alert"></p><button id="load" type="submit">Open in replay</button>
  </form>
 </dialog>

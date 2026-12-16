@@ -96,7 +96,7 @@ async function route(req,env) {
   // Public files are an exact list generated at build time. No filesystem fallback.
   if(read && (p==='/' || env.PUBLIC.includes(p))) return p.endsWith('.mp4')?video(req,env):env.ASSETS.fetch(req)
   const id=await session(req,env.REVIEW_HASH)
-  if(p==='/catalog.json' && read && !id)return json({})
+  if(p==='/catalog.json' && read && !id)return json(env.PUBLIC.includes('/demo/sample.json')?{}:{importsOnly:true})
   if(!id)return deny()
   if(read&&p==='/review-demo.mp4')return video(req,env)
   if(read&&p==='/review-poster.jpg')return env.ASSETS.fetch(req)
