@@ -880,11 +880,14 @@ const preview=$('preview'),watch=$('watch'),privateFilm=reviewed&&available.revi
 preview.poster=privateFilm?'/review-poster.jpg':'./demo/poster.jpg'
 preview.src=privateFilm?'/review-demo.mp4':'./demo/walkthrough.mp4'
 if(privateFilm){
-  $('eventName').hidden=$('chaptersFilm').hidden=false
   $('getSample').hidden=true
   put('demoCaption','Tess Coady vs Momo Suzuki · Aspen 2026')
-  put('reviewHint','2026 Aspen Snowboard Slopestyle · WORLD DIRTY · Challenge review only')
-  put('landHint','Step through 13 broadcast fields. Dashed marks flag uncertain board tips.')
+  // The previous HTML can briefly coexist with the new module during rollout.
+  if($('chaptersFilm')){
+    $('eventName').hidden=$('chaptersFilm').hidden=false
+    put('reviewHint','2026 Aspen Snowboard Slopestyle · WORLD DIRTY · Challenge review only')
+    put('landHint','Step through 13 broadcast fields. Dashed marks flag uncertain board tips.')
+  }
   put('demoText','The same slopestyle jump, aligned at contact. Coady’s board turns 85.7 degrees on screen in the last 0.20 seconds, Suzuki’s 113.8. The gap falls from 28.1 to 21.1 degrees when both contacts move one field earlier.')
   put('runtime','0:24')
 }
@@ -913,7 +916,7 @@ async function playDemo(at){
   }catch{if(lab.open)videoFailure()}
 }
 watch.onclick=()=>playDemo()
-const filmChapters=[...$('chaptersFilm').querySelectorAll('button')]
+const filmChapters=[...document.querySelectorAll('#chaptersFilm button')]
 for(const button of filmChapters)button.onclick=()=>playDemo(+button.dataset.time)
 preview.ontimeupdate=()=>{
   const current=filmChapters.filter(b=>+b.dataset.time<=preview.currentTime).at(-1)
