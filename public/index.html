@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Echo Air · Snowboard Rotation Lab</title>
+<meta name="description" content="Review the Aspen slopestyle landing comparison with your challenge link, or practice measuring snowboard rotation with a sample video.">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="comparison.css">
 <link rel="stylesheet" href="studio.css">
@@ -93,18 +94,26 @@
  <div class="welcomeGrid">
   <div class="showcase">
    <div class="film">
-    <video id="preview" playsinline preload="metadata" aria-label="Snowboard replay walkthrough" aria-describedby="demoCaption demoText"></video>
+    <video id="preview" playsinline preload="none" aria-label="Snowboard replay walkthrough" aria-describedby="demoCaption demoText"></video>
     <button id="watch" type="button"><span class="playIcon" aria-hidden="true">▶</span><span id="watchLabel">Watch demo</span><span id="runtime">0:17</span></button>
    </div>
+   <nav id="chaptersFilm" aria-label="Aspen demo chapters" hidden>
+    <button data-time="0">0:00 Jump</button>
+    <button data-time="6">0:06 Compare</button>
+    <button data-time="11">0:11 Landing</button>
+    <button data-time="20">0:20 Result</button>
+   </nav>
    <div class="filmInfo"><span id="demoCaption">3D sample · Blue vs Coral</span><a href="./demo/blue.mp4" id="getSample" download="Echo-Air-Blue.mp4">Download sample MP4 ↓</a></div>
    <span class="sr" id="demoText">The blue rider jumps, spins and lands. Side by side, the blue board turns 37.8 degrees in the final 0.20 seconds and the coral board turns 8.1 degrees. Open Frames to inspect contact.</span>
+   <p id="reviewHint" class="fine">Challenge reviewers can watch the real Aspen jumps by opening the full private link in Team Echo’s submission.</p>
    <p id="videoIssue" role="status" hidden></p>
   </div>
   <div class="guide">
+   <div id="eventName" hidden>Aspen · Women’s slopestyle · Run 1 · S4</div>
    <h2 id="heading">See the spin before landing</h2>
    <p id="intro">Watch the demo, then try the same moves in the lab.</p>
    <button class="route" id="jumpRoute"><b>01</b><span>Play from takeoff<small>Watch at 0.5×. Rate shows how fast the board turns. Rotation shows how far.</small></span></button>
-   <button class="route" id="landRoute"><b>02</b><span>Compare the last 0.20 s<small>Line up both landings. In Frames, step with ← and → to check first contact.</small></span></button>
+   <button class="route" id="landRoute"><b>02</b><span>Compare the last 0.20 s<small id="landHint">Line up both landings. In Frames, step with ← and → to check first contact.</small></span></button>
    <button class="route" id="pipeRoute"><b>03</b><span>Inspect a halfpipe hit<small>Compare the board tilt as each rider returns to the wall.</small></span></button>
    <button class="route" id="clipRoute"><b>04</b><span>Review your own video<small>Import a clip, set takeoff and landing, then mark both ends of the board.</small></span></button>
   </div>

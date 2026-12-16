@@ -48,3 +48,28 @@ test('public MP4s support seeking when the asset origin ignores Range',async()=>
     assert.equal((await get(path,'bytes=0-9')).status,403)
   }
 })
+
+test('review film, chapter seeks and poster stay private even after a successful view',async()=>{
+  const origin='https://example.org'
+  const code=crypto.randomUUID()
+  const env={PUBLIC:[],REVIEW_HASH:Buffer.from(await crypto.subtle.digest('SHA-256',Buffer.from(code))).toString('hex'),
+    ASSETS:{fetch:()=>new Response('0123456789')}}
+  const body=JSON.stringify({code})
+  const login=await worker.fetch(new Request(origin+'/api/unlock',{method:'POST',body,
+    headers:{origin,'Content-Type':'application/json','Content-Length':String(body.length)}}),env)
+  const cookie=login.headers.get('Set-Cookie').split(';')[0]
+  for(const path of ['/review-demo.mp4','/review-poster.jpg']){
+    const request=headers=>worker.fetch(new Request(origin+path,{headers}),env)
+    const view=await request({cookie})
+    assert.equal(view.status,200)
+    assert.match(view.headers.get('Cache-Control'),/private, no-store/)
+    if(path.endsWith('.mp4')){
+      const seek=await request({cookie,Range:'bytes=4-7'})
+      assert.equal(seek.status,206)
+      assert.equal(await seek.text(),'4567')
+      assert.match(seek.headers.get('Cache-Control'),/private, no-store/)
+    }
+    assert.equal((await request({Range:'bytes=0-1'})).status,403)
+    assert.equal((await request({cookie:cookie+'x'})).status,403)
+  }
+})

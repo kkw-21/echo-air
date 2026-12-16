@@ -27,7 +27,7 @@
 #air #cueText:empty{display:none}
 #air #intro{margin-bottom:12px}
 @media(max-width:1050px){#studio .brand span{display:none}}
-@media(max-width:490px){#screen #lab{top:51px;font-size:11px;height:27px}}
+@media(max-width:490px){#screen #lab{top:10px;font-size:11px;height:27px}}
 #air .welcomeGrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(295px,1fr);gap:clamp(18px,2.4vw,32px);align-items:center;margin:18px 0}
 #air .film{position:relative;background:#08111c;overflow:hidden;aspect-ratio:16/9;border-radius:15px;box-shadow:0 0 0 1px #e2f1ff2b,0 9px 25px #0004}
 #preview{display:block;width:100%;height:100%;object-fit:contain}
@@ -60,3 +60,16 @@
  #air .top{font-size:10px;letter-spacing:1.1px;gap:6px}
 }
 @media(max-width:360px){#air .top img{width:24px;height:24px}#air .top{letter-spacing:.6px}}
+/* Leave the center clear for the Replay lab button. */
+#studio #screen #edgeNote{left:14px;top:56px;transform:none;max-width:32vw}
+@media(max-width:730px){
+  #studio #screen #edgeNote{left:9px;top:50px;font-size:10px;max-width:30vw}
+  #studio #strip button{flex-basis:105px}
+}
+#studio #strip button[aria-current=true]{background:#213c5d;color:#fff;box-shadow:inset 0 0 0 2px #8edbff}
+#air #eventName{color:#96dbff;font:600 12px/1.5 var(--mono);margin-bottom:8px}
+#air #chaptersFilm:not([hidden]){display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#air #chaptersFilm button{flex:auto;font-size:12px;padding:8px 6px;white-space:nowrap}
+#air #chaptersFilm button[aria-current=time]{background:#b2e5ff;color:#092542}
+#air #reviewHint{margin-top:6px;line-height:1.45}
+@media(max-width:500px){#air #chaptersFilm button{flex:1 0 40%}}

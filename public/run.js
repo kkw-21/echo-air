@@ -351,7 +351,7 @@ function paint(){
   // Fit native frames without stretching. When overlaid, register a common pivot
   // (tail at lift, then midpoint) without rotating or time-warping either image.
   const cols=stack?1:pair.length
-  const rows=narrow&&cols===2&&!close&&height>260?2:1
+  const rows=narrow&&cols===2&&(!close||lead.stats&&!pip)&&height>260?2:1
   const top=edit?Math.min(50,height*.18):startY
   const views=pair.map((r,j)=>{
     const width=w*rows/cols
@@ -440,7 +440,14 @@ function metrics(){
     lead.pipe?'2D board tilt':!visible&&lead.local&&(!known(lead.lift)||!known(lead.touch)||idx>=lead.lift&&idx<=lead.touch)?'Mark the clip in Edit':'')
   if(ui.active()==='data')dataPanel()
   if(ui.active()==='edit')updateHelp()
-  if(ui.active()==='frames')for(const b of $('strip').children)b.setAttribute('aria-current',+b.dataset.go===idx)
+  if(ui.active()==='frames')for(const b of $('strip').children){
+    const current=+b.dataset.go===idx
+    b.setAttribute('aria-current',current)
+    if(current&&lead.stats&&sync==='touch'){
+      const strip=$('strip')
+      strip.scrollLeft=b.offsetLeft-strip.firstElementChild.offsetLeft-(strip.clientWidth-b.clientWidth)/2
+    }
+  }
 }
 function plot(){
   const s=seconds[idx]
@@ -539,6 +546,14 @@ function splitsPanel(){
   $('panel-splits').innerHTML='<div class="reading"><div class="wideTable"><table><tr><th>Gate interval</th><th>'+short(a)+' · fr</th><th>'+short(b)+' · fr</th><th>Time gap</th><th>Est. pace</th></tr>'+rows+'</table></div><p>Original fixed references, independent of edited flight markers. The equal-distance estimates are too sensitive to gate placement to rank either rider. No GPS or local distance calibration.</p></div>'
 }
 function evidence(){
+  // Include both endpoints of the terminal window on the native field clock.
+  if(lead.stats&&sync==='touch'&&lead.last){
+    const start=lead.last.at
+    return Array.from({length:lead.touch-start+1},(_,i)=>{
+      const n=start+i
+      return [n===lead.touch?'Contact':n===start?'Final 0.20 s':'F'+lead.marks[n].id,n]
+    })
+  }
   const items=[['Start',0],['Takeoff',lead.lift]]
   if(spans.length)items.push(['Slower',spans[0].first],['Peak gap',spans[0].peak])
   if(lead.peak)items.push(['Peak rate',lead.peak.at])
@@ -865,15 +880,18 @@ const preview=$('preview'),watch=$('watch'),privateFilm=reviewed&&available.revi
 preview.poster=privateFilm?'/review-poster.jpg':'./demo/poster.jpg'
 preview.src=privateFilm?'/review-demo.mp4':'./demo/walkthrough.mp4'
 if(privateFilm){
-  put('demoCaption','Aspen · S4 replay')
-  put('demoText','The Aspen replay follows Coady and Suzuki from approach through landing. The overlaid board traces show their different rotation rates. Open Frames to check the contact gap.')
-  put('runtime','0:14')
-  $('getSample').textContent='Download 3D sample MP4 ↓'
+  $('eventName').hidden=$('chaptersFilm').hidden=false
+  $('getSample').hidden=true
+  put('demoCaption','Tess Coady vs Momo Suzuki · Aspen 2026')
+  put('reviewHint','2026 Aspen Snowboard Slopestyle · WORLD DIRTY · Challenge review only')
+  put('landHint','Step through 13 broadcast fields. Dashed marks flag uncertain board tips.')
+  put('demoText','The same slopestyle jump, aligned at contact. Coady’s board turns 85.7 degrees on screen in the last 0.20 seconds, Suzuki’s 113.8. The gap falls from 28.1 to 21.1 degrees when both contacts move one field earlier.')
+  put('runtime','0:24')
 }
 function showCover(){
   preview.controls=false
   watch.hidden=false
-  put('watchLabel',preview.ended?'Replay demo':'Watch demo')
+  put('watchLabel',preview.ended?'Replay demo':privateFilm?'Watch Aspen demo':'Watch demo')
 }
 function videoFailure(){
   showCover()
@@ -881,16 +899,25 @@ function videoFailure(){
   put('videoIssue','Video unavailable. Choose Play from takeoff to open the interactive replay.')
 }
 preview.onerror=videoFailure
-watch.onclick=async()=>{
+showCover()
+async function playDemo(at){
+  if(!lab.open)return
   $('videoIssue').hidden=true
   try{
     if(preview.error)preview.load()
-    if(preview.ended)preview.currentTime=0
+    if(at!==undefined||preview.ended)preview.currentTime=at??0
     preview.controls=true
     watch.hidden=true
     await preview.play()
     preview.focus()
-  }catch{videoFailure()}
+  }catch{if(lab.open)videoFailure()}
+}
+watch.onclick=()=>playDemo()
+const filmChapters=[...$('chaptersFilm').querySelectorAll('button')]
+for(const button of filmChapters)button.onclick=()=>playDemo(+button.dataset.time)
+preview.ontimeupdate=()=>{
+  const current=filmChapters.filter(b=>+b.dataset.time<=preview.currentTime).at(-1)
+  for(const b of filmChapters)b.setAttribute('aria-current',b===current?'time':'false')
 }
 preview.onended=showCover
 lab.addEventListener('close',()=>{
@@ -937,10 +964,10 @@ function openLab(){
     put('intro',lead.local?'Set takeoff and landing in Edit. Mark the same end of the board first on every frame.':'Both riders spin once in 1.40 seconds. Which board turns more in the final 0.20 seconds?')
     $('clipRoute').querySelector('b').textContent='03'
   } else {
-    put('heading',lead.local?'Check your own clip':lead.pipe?'How does the board meet the wall?':'What changes before landing?')
+    put('heading',lead.local?'Check your own clip':lead.pipe?'How does the board meet the wall?':'How much turn is left at landing?')
     put('intro',lead.local?'Set takeoff and landing, then mark both board ends. Check landing compares two possible contact times.':
       lead.pipe?'These are different tricks. Follow the board line at re-entry and compare the frames on either side of contact.':
-      'Watch Coady and Suzuki side by side, then check how the choice of landing frame changes the gap.')
+      'Coady and Suzuki differ by 28.1° on screen in the final 0.20 s. Use Check landing to see what changes one field earlier.')
     api('pins').then(showPins).catch(e=>put('results',e.message))
   }
   lab.showModal()
@@ -950,8 +977,9 @@ function openLab(){
 function route(key,anchor,sample,panel='frames'){
   lab.close()
   sync=anchor
-  overlaid=!db[key].pipe&&!db[key].synthetic
-  camera=db[key].synthetic?1:0
+  const landing=db[key].stats&&anchor==='touch'&&panel==='frames'
+  overlaid=!landing&&!db[key].pipe&&!db[key].synthetic
+  camera=db[key].synthetic?1:landing?2:0
   select(opts[key].map(c=>db[c]),sample,panel)
 }
 $('jumpRoute').onclick=()=>{

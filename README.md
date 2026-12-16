@@ -1,19 +1,34 @@
 # Echo Air
 
-**Which board turns more in the last 0.20 seconds?** Watch two snowboarders spin once in 1.40 seconds, then replay their landings frame by frame.
+**How much of a snowboard turn happens just before landing?** Echo Air lines up two jumps at first contact and lets coaches inspect the board tips one broadcast field at a time.
 
-[**Watch the 17-second demo**](https://echo-air.echo-kkw21.workers.dev/demo/walkthrough.mp4) · [Open the interactive replay](https://echo-air.echo-kkw21.workers.dev/) · [Download the practice MP4](https://echo-air.echo-kkw21.workers.dev/demo/blue.mp4)
+Team Echo’s entry for the [Cloudflare × U.S. Ski & Snowboard challenge](https://luma.com/kjs4cyal) · Track 1, Snowboard Rotation Analysis.
 
-[![Blue and Coral side by side with board tips and the last 0.20 seconds selected. Watch the demo.](docs/compare-jumps.jpg)](https://echo-air.echo-kkw21.workers.dev/demo/walkthrough.mp4)
+## Watch the Aspen demo · 24 seconds
 
-## Try the sample
+**Reviewers** — Open the full Live Prototype URL from Team Echo’s submission, then select **Watch Aspen demo**. If you already opened that link in this browser, [return to the replay lab](https://echo-air.echo-kkw21.workers.dev/). Seeing Blue and Coral means you’re in practice mode. Reopen the complete private link to restore the competition footage.
+
+The film uses the supplied 2026 Aspen slopestyle broadcast. Follow Tess Coady and Momo Suzuki through the women’s Run 1 S4 jump. Their boards turn **85.7° and 113.8°** on screen in the last 0.20 seconds. The difference depends on where you mark contact.
+
+| Chapter | What to check in the lab |
+| --- | --- |
+| 0:00 · Jump | Watch Coady at half speed. Follow the approach through the landing. |
+| 0:06 · Compare | Align the two runs at contact. Dashed board lines flag uncertain tip positions. |
+| 0:11 · Landing | Select **Compare the last 0.20 s**. Step through 13 fields with the arrows or tap the thumbnails. |
+| 0:20 · Result | Choose **Check landing**. Moving both contact marks one field earlier reduces the gap from **28.1° to 21.1°**. |
+
+The film, poster and broadcast frames require a reviewer session. Keep the submission link private. This repository contains the application and public practice assets.
+
+## Try the public practice replay
+
+[Open Echo Air](https://echo-air.echo-kkw21.workers.dev/) · [Watch the 17-second 3D example](https://echo-air.echo-kkw21.workers.dev/demo/walkthrough.mp4) · [Download the practice MP4](https://echo-air.echo-kkw21.workers.dev/demo/blue.mp4)
+
+[![Public practice replay with Blue and Coral side by side](docs/compare-jumps.jpg)](https://echo-air.echo-kkw21.workers.dev/)
 
 1. Select **Watch demo** for a quick walkthrough. The two original 3D animations are public and require no sign-in.
 2. Choose **Play from takeoff** to start at half speed. **Rate** shows angular speed in degrees per second. **Rotation** shows the angle accumulated since takeoff.
 3. Open **Replay lab → Compare the last 0.20 s**. Step with the arrow keys. Blue turns 37.8° on screen and Coral turns 8.1°. The gap is 29.6° before rounding the individual readings.
 4. To practice on an unmarked video, download the Blue MP4 and choose **Review your own video**. Import it at normal speed. In **Edit**, set takeoff at 0.70 s and landing at 2.10 s. Mark the turquoise board tip first and the orange tip second. Check each tracking suggestion. Export the timeline CSV or coach report from the ••• menu.
-
-**Challenge reviewers** — Open your complete private link to see the Aspen examples. Keep that link private. The public repository contains the application, its algorithms, cloud services and tests. Broadcast media, reviewed annotations, historical research files and access credentials are excluded.
 
 ## Four ways to inspect a run
 
